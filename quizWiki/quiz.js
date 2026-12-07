@@ -484,8 +484,8 @@ function fetchWikiPages(callback) {
         }
         callback(banks);
       },
-      failure: function(err) {
-        alert('Unable to fetch question bank(s)\n' + err);
+      error: function(xhr, stat, err) {
+        alert('Unable to fetch question bank(s)\n' + (err || stat));
         callback({});
       }
     });

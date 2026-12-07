@@ -1,7 +1,4 @@
 (function() {
-  var jQueryUI = 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.21/jquery-ui.min.js',
-      jQueryUICSS = 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.21/themes/smoothness/jquery-ui.css';
-
   var weAPI = mw.config.get('wgServer') + '/api.php';
 
   function mwAPI(data, success, failure) {
@@ -15,7 +12,7 @@
       dataType: 'json',
       type: 'POST',
       success: success,
-      failure: failure || function() {} // silently fail!
+      error: failure || function() {} // silently fail!
     });
   }
 
@@ -61,9 +58,9 @@
         }
       }
     }
-    if (!done && d && d.hasOwnProperty('query-continue') && d['query-continue'].hasOwnProperty('allpages') && d['query-continue'].allpages.hasOwnProperty('apfrom')) {
-      options.apfrom = d['query-continue'].allpages.apfrom;
-      console.log('apfrom=', options.apfrom);
+    if (!done && d && d['continue'] && d['continue'].apcontinue) {
+      $.extend(options, d['continue']);
+      console.log('apcontinue=', options.apcontinue);
       setTimeout(findPages, 1);   // iterate, without blowing stack
     }
     return false;
@@ -98,13 +95,7 @@
     findPages();
   }
 
-  // if we don't already have jQueryUI, load it and its CSS
-  if (typeof $().dialog == 'undefined') {
-    console.log('fetching jQueryUI');
-    $('head').append('<link rel="stylesheet" href="' + jQueryUICSS + '" type="text/css" />');
-    $.getScript(jQueryUI, bookmaker);
-  } else {
-    bookmaker();
-  }
+  // load the jQuery UI bundled with MediaWiki (and its CSS) if needed
+  mw.loader.using('jquery.ui').then(bookmaker);
 }());
 

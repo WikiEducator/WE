@@ -27,7 +27,7 @@
       dataType: 'json',
       type: 'POST',
       success: success,
-      failure: failure || function() {} // silently fail!
+      error: failure || function() {} // silently fail!
     });
   }
 

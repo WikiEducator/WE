@@ -19,7 +19,7 @@
       dataType: 'json',
       type: 'POST',
       success: success,
-      failure: failure || function() {} // silently fail!
+      error: failure || function() {} // silently fail!
     });
   }
 
@@ -89,13 +89,13 @@
         mwAPI({
           action: 'query',
           prop: 'info',
-          intoken: 'edit',
+          meta: 'tokens',
           titles: n
         }, function(d) {
           if (d.hasOwnProperty('query') &&
               d.query.hasOwnProperty('pages') &&
               d.query.pages.hasOwnProperty('-1')) {
-            token = d.query.pages[-1].edittoken;
+            token = d.query.tokens.csrftoken;
             // check if we are told a normalized name
             if (d.query.hasOwnProperty('normalized')) {
               normName = d.query.normalized[0].to;
@@ -136,7 +136,7 @@
         return;
       }
       $(this).attr('disabled', 'disabled');
-      $(this).replaceWith('<img src="/skins/common/images/Ajax-loader.gif">');
+      $(this).replaceWith($.createSpinner({ size: 'small' }));
       var params = ['name', 'order', 'family', 'genus', 'image',
         'link', 'text'];
       var data = "{{InsectSection\n";
@@ -176,7 +176,8 @@
   $('.weInsectAdd').append(addButton);
   $('.weAddInsectButton').click(function() {
     $('.weAddInsectButton').attr('disabled', 'disabled');
-    showForm();
+    // dialog and spinner come from modules bundled with MediaWiki
+    mw.loader.using(['jquery.ui', 'jquery.spinner']).then(showForm);
   });
 }());
 

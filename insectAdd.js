@@ -1,7 +1,5 @@
 //
 (function () {
-  var jQueryUIURL = 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js',
-      jQueryUICSSURL = 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/themes/smoothness/jquery-ui.css';
   var rc, flag = '', flagurl = '';
   var weAPI = mw.config.get('wgServer') + '/api.php';
 
@@ -22,7 +20,7 @@
       dataType: 'json',
       type: 'POST',
       success: success,
-      failure: failure || function() {} // silently fail!
+      error: failure || function() {} // silently fail!
     });
   }
 
@@ -91,7 +89,7 @@
         return;
       }
       $(this).attr('disabled', 'disabled');
-      $(this).replaceWith('<img src="/skins/common/images/Ajax-loader.gif">');
+      $(this).replaceWith($.createSpinner({ size: 'small' }));
       var params = ['name', 'order', 'family', 'genus', 'image',
         'link', 'text'];
       var data = "{{InsectSection\n";
@@ -106,15 +104,15 @@
         }
       }
       data += "}}\n";
-      // load the wikitext and an edit token
+      // load the wikitext and an edit (csrf) token
       var weAPI = mw.config.get('wgServer') + '/api.php';
       $.ajax({
         type: 'POST',
         url: weAPI,
         data: {
           action: 'query',
-          prop: 'info|revisions',
-          intoken: 'edit',
+          prop: 'revisions',
+          meta: 'tokens',
           titles: mw.config.get('wgPageName'),
           rvprop: 'content',
           format: 'json'
@@ -123,11 +121,11 @@
           alert("Unable to fetch data page!\n" + stat);
         },
         success: function (d) {
-          var page, token, wikitext;
+          var page, wikitext;
+          var token = d.query.tokens.csrftoken;
           var name = $.trim($('#name').val());
           for (var pg in d.query.pages) {
             page = d.query.pages[pg];
-            token = page.edittoken;
             wikitext = page.revisions[0]['*'];
           }
           $.ajax({
@@ -162,14 +160,8 @@
   $('.weInsectAdd').append(addButton);
   $('.weAddInsectButton').click(function() {
     $('.weAddInsectButton').attr('disabled', 'disabled');
-    if (typeof $('#weDialog').dialog !== 'function') {
-      $('.weAddInsectButton').replaceWith('<img class="weAddInsectButtonSpinner" src="/skins/common/images/Ajax-loader.gif">');
-      $('head').append('<link rel="stylesheet" href="' + jQueryUICSSURL +
-        '" type="text/css" />');
-      $.getScript(jQueryUIURL, showForm);
-    } else {
-      showForm();
-    }
+    // dialog and spinner come from modules bundled with MediaWiki
+    mw.loader.using(['jquery.ui', 'jquery.spinner']).then(showForm);
   });
 }());
 

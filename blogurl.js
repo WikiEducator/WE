@@ -1,4 +1,5 @@
-$(function() {
+(function () {
+function main($) {
   var url = '',
       token = '',
       text = '';
@@ -11,14 +12,17 @@ $(function() {
       type: 'POST',
       data: data,
       success: success,
-      failure: failure
+      error: failure
     });
   }
 
   console.log("blogURL", mw.config.get('wgUserName'), mw.config.get('wgTitle'));
   if (mw.config.get('wgUserName') == mw.config.get('wgTitle').split('/')[0]) {
     //console.log('my course dashboard');
-    $('a#Blog').next().after('<br /><form action="#"><label for="blogURL">Update Blog URL:</label>&nbsp;&nbsp;<input type="text" id="blogURL" name="blogURL" size="60" /><input type="submit" value="Update" id="weUBU"/><img id="weUBSpinner" src="/skins/common/images/ajax-loader.gif" height=16 width=16 style="display: none" /></form>');
+    $('a#Blog').next().after('<br /><form action="#"><label for="blogURL">Update Blog URL:</label>&nbsp;&nbsp;<input type="text" id="blogURL" name="blogURL" size="60" /><input type="submit" value="Update" id="weUBU"/><span id="weUBSpinner" style="display: none"></span></form>');
+    mw.loader.using('jquery.spinner').then(function () {
+      $('#weUBSpinner').append($.createSpinner({ size: 'small' }));
+    });
   }
   // get the current URL and populate the form
   API({
@@ -44,23 +48,14 @@ $(function() {
       }
     }
   });
-  // get an edit token
+  // get an edit (csrf) token
   API({
-    prop: 'info',
-    intoken: 'edit',
-    titles: mw.config.get('wgPageName')
+    meta: 'tokens'
   }, function(d) {
-    var i;
     //console.log(d);
-    if (d && d.query && d.query.pages) {
-      //console.log(d.query.pages);
-      for (i in d.query.pages) {
-        //console.log(i);
-        if (i > 0) {
-          token = d.query.pages[i].edittoken;
-          //console.log('token', token);
-        }
-      }
+    if (d && d.query && d.query.tokens) {
+      token = d.query.tokens.csrftoken;
+      //console.log('token', token);
     }
   });
   // activate the submit button
@@ -83,4 +78,12 @@ $(function() {
     }
     return false;
   });
-});
+}
+// MediaWiki >= 1.27 loads mw/jQuery asynchronously and runs RLQ when ready;
+// older versions have them loaded before the page body
+if (window.jQuery && window.mw) {
+  jQuery(main);
+} else {
+  (window.RLQ = window.RLQ || []).push(function () { jQuery(main); });
+}
+}());

@@ -10,7 +10,7 @@ function main($) {
       type: 'POST',
       data: data,
       success: success,
-      failure: failure
+      error: failure
     });
   }
 
