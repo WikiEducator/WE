@@ -1,12 +1,15 @@
 (function() {
   "use strict";
 
-  function API(data, success, failure) {
+  // api: optional full URL of another wiki's api.php (e.g. when the widget is
+  // transcluded into es.wikieducator.org). Cross-site requests are anonymous,
+  // and MediaWiki only accepts origin=* in the query string, not the POST body.
+  function API(api, data, success, failure) {
     "use strict";
     data.action || (data.action = 'query');
     data.format || (data.format = 'json');
     return $.ajax({
-      url: mw.config.get('wgServer') + '/api.php',
+      url: api ? api + '?origin=*' : mw.config.get('wgServer') + '/api.php',
       type: 'POST',
       data: data,
       success: success,
@@ -14,7 +17,7 @@
     });
   }
 
-  window.WEactivity = function (id, user) {
+  window.WEactivity = function (id, user, api) {
     "use strict";
     var width = 920,
         height = 160,
@@ -65,7 +68,7 @@
         uc.continue = dcontinue.continue;
         uc.uccontinue = dcontinue.uccontinue;
       }
-      API(uc, function(d) {
+      API(api, uc, function(d) {
         var data = {};
         var i, uc, ucl, dt, idate, cdate;
         if (d && d.query && d.query.usercontribs) {
@@ -101,7 +104,7 @@
       });
     }
 
-    $('#' + id + ' img').hide();
+    $('#' + id + ' .mw-spinner, #' + id + ' img').remove();
 
     // start 6 months in the past
     //   ("floor"ed to week that contains start of month)
