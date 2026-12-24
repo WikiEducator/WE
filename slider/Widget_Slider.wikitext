@@ -1,0 +1,44 @@
+<noinclude>Turns the slides on a page into a slider that scrolls sideways one slide at a time, with ''Previous''/''Next'' buttons and either dots or tabs.
+
+The code is in the WE repository, <code>extensions/WE/slider/</code> (weslider.js and weslider.css). It uses CSS scroll-snap: no library and no jQuery. Without JavaScript the slides can still be scrolled sideways.
+
+== Usage ==
+Put <code><nowiki>{{#widget:Slider}}</nowiki></code> anywhere on a page that has
+<pre>
+<div class="flexslider">
+<ul class="slides">
+<li>
+==== First slide ====
+[[File:Example.jpg|250px|right]]Text of the first slide...
+</li>
+<li>
+==== Second slide ====
+...
+</li>
+</ul>
+</div>
+{{#widget:Slider}}
+</pre>
+A floated image stays inside its own slide.
+
+=== Tabs ===
+To use tabs instead of dots, put a list with the class <code>tab-list</code> before the slider, whose links end in <code>#</code> and the <code>id</code> of a slide:
+<pre>
+<ul class="tab-list"><li>[[#u|U]]</li><li>[[#p|P]]</li></ul>
+<div class="flexslider"><ul class="slides">
+<li id="u">...</li>
+<li id="p">...</li>
+</ul></div>
+</pre>
+The two columns of <code><div class="sixcol"></code> (and <code>sixcol last</code>) are supported for pages copied from elitesportpsy.org.au.
+
+[[Category:CC-BY]]
+</noinclude><includeonly><link rel="stylesheet" href="/extensions/WE/slider/weslider.css?v=1" /><script type="text/javascript">/*<![CDATA[*/
+(function () {
+  if (window.weSliderLoaded) { return; }
+  window.weSliderLoaded = true;
+  var s = document.createElement('script');
+  s.src = '/extensions/WE/slider/weslider.js?v=1';
+  document.head.appendChild(s);
+}());
+/*]]>*/</script></includeonly>

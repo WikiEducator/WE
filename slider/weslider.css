@@ -1,0 +1,174 @@
+/*
+ * WikiEducator slider: CSS scroll-snap, no library.
+ * Loaded by Widget:Slider; enhances the existing
+ *   .flexslider > ul.slides > li
+ * markup (and an optional ul.tab-list of links to #slide-ids).
+ * Without JavaScript the slides can still be scrolled sideways.
+ */
+
+.weslider {
+	position: relative;
+	margin: 1em 0;
+}
+
+/* the scroller; !important undoes FlexSlider's inline styles that were
+   copied into some pages (width: 800%; transform: translate3d(...)) */
+.weslider .slides {
+	display: flex;
+	align-items: stretch;
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none;
+	width: auto !important;
+	transform: none !important;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	overscroll-behavior-x: contain;
+}
+
+.weslider .flex-viewport {
+	overflow: visible !important;
+}
+
+/* with the buttons available, the scrollbar is only clutter */
+.weslider.weslider-js .slides {
+	scrollbar-width: none;
+}
+.weslider.weslider-js .slides::-webkit-scrollbar {
+	display: none;
+}
+
+.weslider .slides:focus-visible {
+	outline: 2px solid #36c;
+	outline-offset: 2px;
+}
+
+/* one slide per view; every slide is as tall as the tallest, so moving
+   between slides never changes the page height */
+.weslider .slides > li {
+	flex: 0 0 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	margin: 0 !important;
+	padding: 0 0.5em;
+	list-style: none;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+	/* keep floated ([[File:...|right]]) images inside their own slide */
+	display: flow-root;
+}
+
+.weslider .slides img {
+	max-width: 100%;
+	height: auto;
+}
+
+.weslider .slides > li > h4:first-child,
+.weslider .slides > li > .mw-heading:first-child h4 {
+	margin-top: 0;
+}
+
+/* the two-column layout used by some pages copied from elitesportpsy.org.au */
+.weslider .sixcol {
+	float: left;
+	width: 48%;
+	margin-right: 4%;
+	box-sizing: border-box;
+}
+.weslider .sixcol.last {
+	margin-right: 0;
+}
+.weslider .clear {
+	clear: both;
+}
+
+@media ( max-width: 720px ) {
+	.weslider .sixcol {
+		float: none;
+		width: auto;
+		margin-right: 0;
+	}
+	.weslider .slides figure.mw-halign-right,
+	.weslider .slides .floatright,
+	.weslider .slides .tright {
+		float: none;
+		margin: 0.5em 0;
+	}
+}
+
+/* controls: previous, dots (when there are no tabs), next */
+.weslider-controls {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75em;
+	margin-top: 0.5em;
+}
+
+.weslider-controls button {
+	font: inherit;
+	cursor: pointer;
+	border: 1px solid #a2a9b1;
+	border-radius: 2px;
+	background: #f8f9fa;
+	color: #202122;
+	padding: 0.2em 0.7em;
+}
+.weslider-controls button:hover {
+	background: #fff;
+	border-color: #72777d;
+}
+
+.weslider-dots {
+	display: flex;
+	gap: 0.4em;
+}
+.weslider-controls .weslider-dot {
+	width: 0.8em;
+	height: 0.8em;
+	padding: 0;
+	border-radius: 50%;
+	background: #c8ccd1;
+	border-color: #a2a9b1;
+}
+.weslider-controls .weslider-dot[aria-current="true"] {
+	background: #36c;
+	border-color: #36c;
+}
+
+/* tab-list above a slider: shown as tabs */
+.mw-parser-output ul.tab-list.weslider-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em;
+	margin: 1em 0 0;
+	padding: 0;
+	list-style: none;
+}
+.mw-parser-output ul.tab-list.weslider-tabs > li {
+	margin: 0;
+}
+.mw-parser-output ul.tab-list.weslider-tabs a,
+.mw-parser-output ul.tab-list.weslider-tabs a.external {
+	display: block;
+	padding: 0.3em 0.9em;
+	border: 1px solid #c8ccd1;
+	border-bottom: 0;
+	border-radius: 2px 2px 0 0;
+	background: #eaecf0;
+	background-image: none;
+	color: #202122;
+	text-decoration: none;
+}
+.mw-parser-output ul.tab-list.weslider-tabs a[aria-current="true"] {
+	background: #fff;
+	font-weight: bold;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.weslider .slides {
+		scroll-behavior: auto;
+	}
+}
